@@ -7,9 +7,8 @@ import './upload-form.js';
 
 const renderPhotos = (photos) => renderThumbnails(photos, openBigPicture);
 
+const onPhotosLoad = initFilters(renderPhotos);
+
 getPhotos()
-  .then((photos) => {
-    renderPhotos(photos);
-    initFilters(photos, renderPhotos);
-  })
+  .then(onPhotosLoad)
   .catch(showLoadError);
