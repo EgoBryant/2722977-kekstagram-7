@@ -14,7 +14,7 @@ const closeButton = form.querySelector('.img-upload__cancel');
 const hashtagsInput = form.querySelector('.text__hashtags');
 const descriptionInput = form.querySelector('.text__description');
 const submitButton = form.querySelector('.img-upload__submit');
-let isSubmitting = false;
+let uploadController = null;
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -40,7 +40,16 @@ pristine.addValidator(descriptionInput,
   'Комментарий должен содержать не больше 140 символов.');
 
 let stopListening;
+const resetSubmission = () => {
+  uploadController = null;
+  submitButton.disabled = false;
+};
+
 const closeUploadForm = () => {
+  if (uploadController) {
+    uploadController.abort();
+    resetSubmission();
+  }
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   stopListening();
@@ -77,19 +86,23 @@ closeButton.addEventListener('click', (evt) => {
 
 form.addEventListener('submit', async (evt) => {
   evt.preventDefault();
-  if (isSubmitting || !pristine.validate()) {
+  if (uploadController || !pristine.validate()) {
     return;
   }
-  isSubmitting = true;
+  uploadController = new AbortController();
+  const {signal} = uploadController;
   submitButton.disabled = true;
   try {
-    await sendPhoto(new FormData(form));
-    closeUploadForm();
-    showMessage('success');
+    await sendPhoto(new FormData(form), signal);
+    if (!signal.aborted) {
+      resetSubmission();
+      closeUploadForm();
+      showMessage('success');
+    }
   } catch (error) {
-    showMessage('error');
-  } finally {
-    isSubmitting = false;
-    submitButton.disabled = false;
+    if (!signal.aborted) {
+      resetSubmission();
+      showMessage('error');
+    }
   }
 });

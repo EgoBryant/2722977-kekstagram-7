@@ -12,6 +12,6 @@ const getPhotos = async () => {
   const response = await request('/data');
   return response.json();
 };
-const sendPhoto = (body) => request('', {method: 'POST', body});
+const sendPhoto = (body, signal) => request('', {method: 'POST', body, signal});
 
 export {getPhotos, sendPhoto};
