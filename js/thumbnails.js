@@ -17,6 +17,7 @@ const renderThumbnails = (photos, onPictureClick) => {
     });
     fragment.appendChild(picture);
   });
+  pictures.querySelectorAll('.picture').forEach((picture) => picture.remove());
   pictures.appendChild(fragment);
 };
 
