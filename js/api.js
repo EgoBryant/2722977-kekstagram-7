@@ -5,10 +5,13 @@ const request = async (path, options) => {
   if (!response.ok) {
     throw new Error(`Ошибка сервера: ${response.status}`);
   }
-  return response.json();
+  return response;
 };
 
-const getPhotos = () => request('/data');
+const getPhotos = async () => {
+  const response = await request('/data');
+  return response.json();
+};
 const sendPhoto = (body) => request('', {method: 'POST', body});
 
 export {getPhotos, sendPhoto};

@@ -26,19 +26,29 @@ const filterPhotos = (photos, filterId) => {
   }
 };
 
-const initFilters = (photos, renderPhotos) => {
+const initFilters = (renderPhotos) => {
+  let photos = [];
   let timerId;
-  filters.classList.remove('img-filters--inactive');
-  filters.addEventListener('click', (evt) => {
+  let activeButton = filters.querySelector('.img-filters__button--active');
+
+  const onFiltersClick = (evt) => {
     const button = evt.target.closest('.img-filters__button');
     if (!button) {
       return;
     }
-    filters.querySelector('.img-filters__button--active').classList.remove(ACTIVE_CLASS);
-    button.classList.add(ACTIVE_CLASS);
+    activeButton.classList.remove(ACTIVE_CLASS);
+    activeButton = button;
+    activeButton.classList.add(ACTIVE_CLASS);
     clearTimeout(timerId);
-    timerId = setTimeout(() => renderPhotos(filterPhotos(photos, button.id)), RENDER_DELAY);
-  });
+    timerId = setTimeout(() => renderPhotos(filterPhotos(photos, activeButton.id)), RENDER_DELAY);
+  };
+
+  filters.addEventListener('click', onFiltersClick);
+  return (loadedPhotos) => {
+    photos = loadedPhotos;
+    renderPhotos(photos);
+    filters.classList.remove('img-filters--inactive');
+  };
 };
 
 export {initFilters};

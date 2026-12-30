@@ -1,4 +1,6 @@
+import {listenForEscape} from './util.js';
 import {resetImageEditor} from './image-editor.js';
+import {showPreview, resetPreview} from './preview.js';
 import {sendPhoto} from './api.js';
 import {showMessage} from './messages.js';
 
@@ -37,30 +39,33 @@ pristine.addValidator(descriptionInput,
   (value) => value.length <= MAX_COMMENT_LENGTH,
   'Комментарий должен содержать не больше 140 символов.');
 
-function closeUploadForm() {
+let stopListening;
+const closeUploadForm = () => {
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
+  stopListening();
   form.reset();
+  resetPreview();
   resetImageEditor();
   pristine.reset();
-}
+};
 
-function onDocumentKeydown(evt) {
+const onEscape = (evt) => {
   if (document.querySelector('.error')) {
     return;
   }
-  if (evt.key === 'Escape' && evt.target !== hashtagsInput && evt.target !== descriptionInput) {
+  if (evt.target !== hashtagsInput && evt.target !== descriptionInput) {
     evt.preventDefault();
     closeUploadForm();
   }
-}
+};
 
 fileInput.addEventListener('change', () => {
   if (fileInput.files.length) {
+    showPreview(fileInput.files[0]);
     overlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
-    document.addEventListener('keydown', onDocumentKeydown);
+    stopListening = listenForEscape(onEscape);
     closeButton.focus();
   }
 });
@@ -88,4 +93,3 @@ form.addEventListener('submit', async (evt) => {
     submitButton.disabled = false;
   }
 });
-
